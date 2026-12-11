@@ -34,16 +34,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Get Caddy Version
+        id: caddy
+        shell: bash
+        run: |
+          CADDY_VERSION=$(grep -m 1 -Eo '^ARG[[:space:]]+CADDY_VERSION=[0-9]+\.[0-9]+\.[0-9]+' Dockerfile | sed -E 's/^[^=]*=//' || true)
+          if [[ ! "$CADDY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=Dockerfile::Failed to extract a valid CADDY_VERSION (got: '${CADDY_VERSION}')"
+            exit 1
+          fi
+          cat <<EOF | tee -a "$GITHUB_OUTPUT"
+          caddy-version=$CADDY_VERSION
+          EOF
+
       - name: Docker Meta
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=ref,event=branch
             type=ref,event=pr
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ steps.caddy.outputs.caddy-version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.caddy.outputs.caddy-version }}
             type=sha,prefix=sha-
             type=raw,value=latest,enable={{is_default_branch}}
 
