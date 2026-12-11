@@ -46,13 +46,16 @@ jobs:
         id: caddy
         shell: bash
         run: |
-          CADDY_VERSION=$(grep -m 1 -Eo '^ARG[[:space:]]+CADDY_VERSION=[0-9]+\.[0-9]+\.[0-9]+' Dockerfile | sed -E 's/^[^=]*=//' || true)
-          if [[ ! "$CADDY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error file=Dockerfile::Failed to extract a valid CADDY_VERSION (got: '${CADDY_VERSION}')"
+          VERSIONS=$(grep -Eo '^FROM[[:space:]]+caddy:[0-9]+\.[0-9]+\.[0-9]+' Dockerfile | sed -E 's/^.*caddy://' | sort -u || true)
+          COUNT=$(echo "$VERSIONS" | grep -c . || true)
+
+          if [[ "$COUNT" -ne 1 ]] || [[ ! "$VERSIONS" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=Dockerfile::Expected a single consistent Caddy version across FROM lines (got: '${VERSIONS}')"
             exit 1
           fi
+
           cat <<EOF | tee -a "$GITHUB_OUTPUT"
-          caddy-version=$CADDY_VERSION
+          caddy-version=$VERSIONS
           EOF
 
       - name: Docker Meta
