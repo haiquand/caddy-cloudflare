@@ -9,17 +9,23 @@
   ],
   "packageRules": [
     {
-      "description": "把 GitHub Actions 的小版本更新合并到一个 PR，减少噪音",
+      "description": "把 GitHub Actions 的小版本更新合并到一个 PR",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "github-actions"
+    },
+    {
+      "description": "强制将 Dockerfile 中所有 caddy 阶段（builder-alpine 与 alpine）绑定到同一个 PR",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["caddy"],
+      "groupName": "caddy"
     },
     {
       "description": "Caddy 的 minor/patch 更新在 CI 绿灯后自动合并（可选）",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["caddy"],
       "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
+      "automerge": false
     }
   ]
 }
