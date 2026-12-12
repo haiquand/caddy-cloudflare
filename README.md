@@ -24,6 +24,10 @@ Caddyfile example:
 }
 ```
 
+## Release
+
+Check the Github [Release](https://github.com/haiquand/caddy-cloudflare/releases) for all versions.
+
 ## Verification
 
 - cloudflare module
