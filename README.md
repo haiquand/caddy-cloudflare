@@ -2,7 +2,7 @@
 
 [![Docker build & Release](https://github.com/haiquand/caddy-cloudflare/actions/workflows/build.yml/badge.svg)](https://github.com/haiquand/caddy-cloudflare/actions/workflows/build.yml)
 
-[Caddy](https://github.com/caddyserver/caddy) Docker image add [caddy-dns/cloudflare](https://github.com/caddy-dns/cloudflare) module for DNS-01 ACME validation support.
+[Caddy](https://github.com/caddyserver/caddy) Docker image with [caddy-dns/cloudflare](https://github.com/caddy-dns/cloudflare) module for DNS-01 ACME validation support.
 
 ## Quick Start
 
@@ -15,7 +15,7 @@ docker pull ghcr.io/haiquand/caddy-cloudflare:latest
 Caddyfile example:
 
 ```code
-*.exmaple.com {
+*.example.com {
     tls {
         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
     }
