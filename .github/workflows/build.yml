@@ -155,7 +155,9 @@ jobs:
 
           ### Pull Image
           \`\`\`bash
-          docker pull ${IMAGE_LOWER}:${VERSION}
+          docker pull ${IMAGE_LOWER}:latest
+          docker pull ${IMAGE_LOWER}:${VERS1ION}
+          docker pull ${IMAGE_LOWER}@{DIGEST}
           \`\`\`
 
           ### Verify Build Provenance
