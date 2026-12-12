@@ -3,10 +3,12 @@ name: Docker build & Release
 on:
   push:
     branches: ["main"]
+    path:
       - "Dockerfile"
       - ".github/workflows/build.yml"
   pull_request:
     branches: ["main"]
+    path:
       - "Dockerfile"
       - ".github/workflows/build.yml"
   workflow_dispatch:
