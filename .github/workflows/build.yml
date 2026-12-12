@@ -3,8 +3,12 @@ name: Docker build & Release
 on:
   push:
     branches: ["main"]
+      - "Dockerfile"
+      - ".github/workflows/build.yml"
   pull_request:
     branches: ["main"]
+      - "Dockerfile"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +24,7 @@ jobs:
     name: Build image
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
       security-events: write
       id-token: write
@@ -122,3 +126,18 @@ jobs:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+
+      - name: Greate Git Tag and Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.caddy.outputs.caddy-version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping tag creation."
+          else
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --target "${{ github.sha }}" \
+              --generate-notes
+          fi
