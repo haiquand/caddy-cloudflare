@@ -129,17 +129,43 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
-      - name: Greate Git Tag and Release
+      - name: Create Git Tag and Release
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.caddy.outputs.caddy-version }}
           TAG: v${{ steps.caddy.outputs.caddy-version }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists, skipping tag creation."
-          else
-            gh release create "$TAG" \
-              --title "$TAG" \
-              --target "${{ github.sha }}" \
-              --generate-notes
+            echo "Release $TAG already exists, skipping creation."
+            exit 0
           fi
+
+          IMAGE_LOWER=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+
+          cat <<EOF > release_notes.md
+          ## Docker Image
+
+          - **Tag:** \`${IMAGE_LOWER}:${VERSION}\`
+          - **Digest:** \`${DIGEST}\`
+          - **Immutable Reference:** \`${IMAGE_LOWER}@${DIGEST}\`
+
+          ### Pull Image
+          \`\`\`bash
+          docker pull ${IMAGE_LOWER}:${VERSION}
+          \`\`\`
+
+          ### Verify Build Provenance
+          \`\`\`bash
+          gh attestation verify oci://${IMAGE_LOWER}@${DIGEST} --owner ${OWNER}
+          \`\`\`
+          EOF
+
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --target "${{ github.sha }}" \
+            --notes-file release_notes.md \
+            --generate-notes
