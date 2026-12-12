@@ -24,8 +24,7 @@
       "description": "Caddy 的 minor/patch 更新在 CI 绿灯后自动合并（可选）",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["caddy"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": false
+      "matchUpdateTypes": ["minor", "patch"]
     }
   ]
 }
